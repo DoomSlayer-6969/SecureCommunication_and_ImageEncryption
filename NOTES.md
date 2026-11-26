@@ -104,3 +104,30 @@ Log of each stage: what was built, test results, surprises, deviations from `REP
 - dt convergence (A15): J at dt = 1e-4 vs 5e-5 differs by ≤ 3e-4 (relative) at both stable settings, for all arms. dt = 1e-4 stays.
 - Open question for Stage 5: if the plan's A (the Lü linear part) were replaced by the Genesio linear part, f would lose the ΔA·E term (only the y1² nonlinearity would grow with E). The plan's §2.1 specifies the Lü A, so I kept it. I'll note this as a possible reading of the garbled eq 40, not implement it.
 - Performance: one 10 s run at dt = 1e-4 takes 10–25 s (pure numpy, ~400k RHS calls). Stage 6 (~1000+ runs) will need a faster RHS (specialised per-arm kernels or vectorising over ICs). I'll deal with that at Stage 6.
+
+## Stage 5: synchronization experiment and calibration (2026-11-26)
+
+- Built:
+  - `metrics.convergence_time` (A17: first t with ‖E‖ < frac·‖E0‖ that holds for ≥ 0.1 s; inf if never).
+  - `sync.simulate_sync` (returns t, X, Y, E, f, f̂, u, s, V, W, diverged, stability_margin).
+  - `experiments/e1_calibrate.py` (grid + bisection) and `experiments/e1_sync_compare.py` (table + figs 06–11 + f̂/weight figures).
+- **Calibration** (rule fixed before running: keep A4 poles −30, bisect log10 q so BEL J = 0.226, stable points only, α/β/r as published): **q = 455 → J_BEL = 0.2256** (−0.2%), margin −88.7. Frozen into `configs/default.yaml` (`control.q`, plus a `calibration:` block). Full grid in `results/tables/calibration_grid.csv`. At fixed q, J depends mainly on q (via u_r = P E / r) and only weakly on the poles. The point poles −10 / q 1e4 blew up numerically: its linear margin is −6224, but BEL's monotone gain grows until RK4 becomes unstable (§5 "plain BEL sometimes diverged"). The two Stage 4 tests about the pre-calibration default now pin q = 1 explicitly.
+- **Results under the frozen config** (`results/tables/sync_J.csv`):
+
+  | arm | input | J | paper J | t_conv 1/5/10 % (s) | ‖E(10)‖/‖E0‖ | corr(f, f̂) mean |
+  |---|---|---|---|---|---|---|
+  | BEL | n/a | 0.2256 | 0.226 | 0.49 / 0.41 / 0.29 | 3.6% | 0.999 |
+  | GAUSS | time | 1.268 | — | ∞ / 0.46 / 0.43 | 10.9% | 0.10 |
+  | LEG | time | 1.250 | 0.1661 | ∞ / 0.46 / 0.43 | 10.9% | 0.06 |
+  | GAUSS | state | 1.135 | — | ∞ / 0.46 / 0.43 | 9.5% | 0.89 |
+  | LEG | state | 1.136 | 0.1661 | ∞ / 0.46 / 0.43 | 9.9% | 0.93 |
+
+  Paper convergence: BEL ≈ 0.6 s, LEG ≈ 0.03 s. Here BEL 5% = 0.41 s, LEG 5% = 0.46 s.
+- **D1.** Paper: 0.226 → 0.1661 is a **−26.5%** change, not the "6%" stated. Here LEG vs BEL is **+454%** (time input) / +403% (state): LEG is ~5× *worse*.
+- **D2.** LEG vs GAUSS, same input: **−1.4%** (time), **+0.1%** (state). No meaningful difference.
+- **Why.** With the paper's α = 0.01, β = 1, the GAUSS and LEG estimators barely contribute (`fig_sync_fhat.png`). f swings by ±400 at chaotic speed while f̂ stays near 0. With time input, z = sin(t) can't represent a chaotic f at all (corr ≈ 0.06–0.10). J is therefore set by −kE − u_r alone, which is why GAUSS ≈ LEG. BEL's φ = s turns into a monotone adaptive gain (Stage 3): ‖V − W‖ jumps to ~25 in 0.3 s and keeps growing (`fig_sync_weights.png`). That adds feedback gain, so f̂ = θ·s ≈ f via high gain (corr 0.999) and J is lower. BEL "wins" through gain, not learning.
+- **Reference floors** (perfect estimator f̂ = f): without u_r, J = ‖E0‖²/(60·T) = 0.1567 (test passes, matches to 1e-3). With u_r at q = 455, the decay rate is 30 + P/r = 124.8, giving J = 0.038. The paper's LEG J = 0.1661 sits just above the no-u_r floor. That's consistent with near-perfect cancellation at poles ≈ −30 *without* a robust term, or with different ICs/poles. It can't be reproduced with the published α, β under these assumptions.
+- Plan criteria that fail, recorded as **strict xfails** (the suite fails if they start passing): ‖E(10)‖ < 1% for every arm, and corr(f, f̂) > 0.9 for GAUSS-time, LEG-time, GAUSS-state. LEG-state passes (min corr 0.926).
+- Figures: the paper's inset is drawn as a separate 0–0.6 s zoom panel, because an inset hid t = 6–10 s data. Colours are fixed per arm (BEL blue, GAUSS orange, LEG aqua) and input mode is shown by line style.
+- Tests: **138 passed + 8 xfailed** (slow included, ~7 min). Reproducibility is bit-identical.
+- Implication for Stage 6: the verdict can't rest on this one calibrated point. The sweep over q, poles, α/β-related factors, and ICs decides whether LEG ever beats GAUSS or BEL.

@@ -84,3 +84,32 @@ class SyncLoop:
         dX = S.lu_rhs(p["X"], self.lu)
         dY = S.genesio_rhs(p["Y"], self.gt, p["u"])
         return np.concatenate([dX, dY, p["dV"].ravel(), p["dW"].ravel()])
+
+
+def simulate_sync(cfg: dict, arm: str, input_mode: str | None = None, X0=None, Y0=None,
+                  T: float | None = None, ideal: bool = False) -> dict:
+    """Run the closed loop with fixed-step RK4; return recorded trajectories and diagnostics.
+
+    Keys: t, X, Y, E, f, fhat, u, s (n, 3); V, W (n, 3, nb); diverged (bool).
+    """
+    from .integrate import rk4
+
+    loop = SyncLoop(cfg, arm, input_mode, ideal=ideal)
+    sim = cfg["sim"]
+    T = float(sim["T"] if T is None else T)
+    t, x = rk4(loop.rhs, loop.x0(X0, Y0), 0.0, T, float(sim["dt"]), record_every=int(sim["record_every"]))
+    n = t.size
+    out = {k: np.full((n, 3), np.nan) for k in ("X", "Y", "E", "f", "fhat", "u", "s")}
+    out["V"] = np.full((n, 3, loop.nb), np.nan)
+    out["W"] = np.full((n, 3, loop.nb), np.nan)
+    ok = np.all(np.isfinite(x), axis=1)
+    for i in np.flatnonzero(ok):
+        p = loop.parts(t[i], x[i])
+        for k in ("X", "Y", "E", "f", "fhat", "u", "s"):
+            out[k][i] = p[k]
+        _, _, out["V"][i], out["W"][i] = unpack(x[i], loop.nb)
+    out["t"] = t
+    out["diverged"] = bool(not ok.all())
+    out["arm"], out["input_mode"] = arm, loop.input_mode
+    out["stability_margin"] = loop.stability_margin()
+    return out

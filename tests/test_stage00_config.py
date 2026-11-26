@@ -53,7 +53,7 @@ def test_overrides_apply_without_mutating_and_reject_unknown_paths():
     cfg = load(DEFAULT_CONFIG)
     out = load(DEFAULT_CONFIG, overrides={"control.q": 1e4, "basis.omega": 2.0})
     assert out["control"]["q"] == 1e4 and out["basis"]["omega"] == 2.0
-    assert cfg["control"]["q"] == 1.0  # fresh load unaffected
+    assert cfg["control"]["q"] == load(DEFAULT_CONFIG)["control"]["q"] != 1e4  # fresh load unaffected
     import pytest
     from belsync.config import apply_overrides
 

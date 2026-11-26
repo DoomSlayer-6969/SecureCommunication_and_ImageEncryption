@@ -28,7 +28,7 @@ ic:                     # A3
 
 control:
   poles: [-30.0, -30.0, -30.0]   # A4 eig(A - k)
-  q: 1.0                          # A6 Q = q I
+  q: 455.0                        # A6 Q = q I; CALIBRATED (Stage 5) from pre-calibration 1.0
   r: 0.08                         # paper
   use_ur: true
   rho: null                       # A9 (eqs 19-21 unused; check-only)
@@ -79,6 +79,15 @@ image:
   key_t0: 1.0              # A13
   key_dt: 1.0e-3           # A13
   key_change: x0_lsb       # A16
+
+calibration:            # Stage 5, frozen. experiments/e1_calibrate.py -> results/tables/calibration_grid.csv
+  rule: "keep A4 default poles; bisect log10(q) so BEL J matches paper (alpha, beta, r as published); stable points only"
+  arm: BEL
+  target_J_BEL: 0.226
+  achieved_J_BEL: 0.22561
+  poles: [-30.0, -30.0, -30.0]
+  q: 455.0
+  precalibration_q: 1.0
 
 assumptions:
   A1:  {desc: "Lü parameters a1,b1,c1", paths: [lu.a, lu.b, lu.c]}

@@ -1,0 +1,6 @@
+arm,input,J,J_paper,conv_1pct,conv_5pct,conv_10pct,conv_paper,max_abs_u,E_final_rel,corr_f_fhat_min,corr_f_fhat_mean,weight_norm_final,diverged,rel_change_vs_BEL,rel_change_vs_GAUSS_same_input
+BEL,n/a,0.22561,0.226,0.492,0.405,0.285,0.6,868.974,0.0355754,0.998818,0.998939,75.376,False,0,
+GAUSS,time,1.26759,,inf,0.464,0.427,,852.542,0.109086,-0.0273197,0.101877,14.9002,False,4.61851,0
+LEG,time,1.25026,0.1661,inf,0.464,0.427,0.03,852.542,0.108931,-0.0547306,0.064928,18.5203,False,4.54168,-0.0136743
+GAUSS,state,1.13455,,inf,0.462,0.426,,852.542,0.0949048,0.879517,0.889871,37.3875,False,4.02881,0
+LEG,state,1.13588,0.1661,inf,0.462,0.425,0.03,852.542,0.0985169,0.925932,0.933764,37.128,False,4.03471,0.00117339

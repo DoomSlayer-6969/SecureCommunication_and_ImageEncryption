@@ -158,12 +158,14 @@ def test_dt_convergence_of_J(arm, setting):
 
 
 # ---------------------------------------------------------------- finding: lumped f grows with E
+PRECAL = apply_overrides(CFG, {"control.poles": [-30.0] * 3, "control.q": CFG["calibration"]["precalibration_q"]})
+
 def test_linearized_margin_matches_hand_analysis():
     """dA = A_genesio - A_lu enters f linearly in E. Default (-30, q=1): margin ~ +5.9 (unstable)."""
-    loop = SyncLoop(CFG, "LEG")
+    loop = SyncLoop(PRECAL, "LEG")
     dA = S.genesio_A(CFG["genesio"]) - A
-    q, p, r = CFG["control"]["q"], CFG["control"]["poles"][0], CFG["control"]["r"]
-    M = np.diag(CFG["control"]["poles"]) + dA - q / (2 * abs(p) * r) * np.eye(3)
+    q, p, r = PRECAL["control"]["q"], PRECAL["control"]["poles"][0], PRECAL["control"]["r"]
+    M = np.diag(PRECAL["control"]["poles"]) + dA - q / (2 * abs(p) * r) * np.eye(3)
     np.testing.assert_allclose(loop.linearized_error_matrix(), M, atol=1e-12)
     assert loop.stability_margin() == pytest.approx(5.90, abs=0.01)
     for setting in STABLE.values():
@@ -184,7 +186,7 @@ def test_f_contains_term_linear_in_E():
 def test_precalibration_default_does_not_synchronize():
     """Recorded finding: with the paper's alpha, beta the estimator is too slow to cancel dA E, so the
     unstable default (-30, q=1) diverges for GAUSS/LEG. Stage 5 calibration must pick stable poles/q."""
-    loop = SyncLoop(CFG, "LEG")
+    loop = SyncLoop(PRECAL, "LEG")
     t, x = rk4(loop.rhs, loop.x0(), 0.0, 2.0, CFG["sim"]["dt"], record_every=10)
     E = x[:, 3:6] - x[:, 0:3]
     assert not np.all(np.isfinite(E)) or np.linalg.norm(E[-1]) > np.linalg.norm(E[0])
