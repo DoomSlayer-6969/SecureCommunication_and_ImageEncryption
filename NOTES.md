@@ -57,3 +57,25 @@ Log of each stage: what was built, test results, surprises, deviations from `REP
   I verified the LEG value two ways: numpy `legfit` matches to 1e-10, and the continuous L2 projection gives 0.0545. The residual is the odd P5 component of sin(3z), which P0..P4 can't represent. So with equal basis counts, **the static approximation test does not favour Legendre**: Gaussian with σ = 1 is 4× better. The result depends strongly on the test function and on σ, so it is weak evidence either way. The dynamic comparison in Stages 5–6 is what counts. Test changed to: fits work (< 0.1), GAUSS meets 0.05, LEG matches legfit, and LEG crosses 0.05 at order 5 (this pins down the cause).
 - **D3 (parameter counts).** Only V and W adapt (eqs 35–36), so GAUSS and LEG both have 2·5 = 10 adaptive parameters per channel (30 in total); BEL has 2 per channel (6 in total). The fixed design choices are μ (5) + σ (1) = 6 for GAUSS and ω + order = 2 for LEG. Neither count reproduces the paper's "15 vs 6 trainable". If the paper counts the Gaussian's fixed μ and σ as trainable, that's a property of a *different* algorithm (a CRBENN with adaptive centers), not the one being compared here.
 - Audit fix: `bel_sensory` returned a view of `s`, so modifying φ in place would have corrupted `s`. The new test caught it, and the function now copies. Also added: |φ| ≤ 1 for any t and E (including |E| up to 1e6) in both input modes, list inputs, and output-CSV checks.
+
+## Stage 3: emotional learning core (2026-11-26)
+
+- Built: `bel.py` with
+  - `ClassicBEL` (eqs 1–6: A = S·V, A_th = max S, O = S·W, E = ΣA − ΣO, ΔV = αS·max(0, R − ΣA), ΔW = βS(E − R)). A_th is reported but, as in the printed eqs, it is not added into E.
+  - `EmotionalEstimator` (eqs 34–36) with `fhat` and `weight_derivs`.
+  - `init_weights` (A7).
+  - `toy_tracking`: a scalar plant e' = −λe + f − f̂ [− s/r], with s = p·e, integrated with fixed-step RK4. Diverged runs give a NaN tail. Stage 6 will reuse it.
+- Test-first: collection failed (ImportError), then I implemented. **87 tests pass** (slow included, ~63 s).
+- Toy plant: f = 2 sin t + 0.5, LEG basis with z = sin t, so f = 0.5·P0 + 2·P1 exactly. RMS(f − f̂) over t ∈ [15, 20] s, α = 0.01:
+
+  | β | LEG | GAUSS | BEL (φ = s) |
+  |---|---|---|---|
+  | 1 (paper) | 0.303 | 0.283 | 0.382 |
+  | 5 | 0.124 | 0.102 | 0.229 |
+  | 20 (test value) | 0.079 | 0.123 | 0.146 |
+  | 100 | 0.022 | 0.033 | 0.086 |
+
+  The test uses **α = 0.01, β = 20**. With the paper's β = 1 the plan's 0.2 bar isn't met within 20 s. Learning is slow, but it does converge: at T = 200 s with β = 1, RMS = 0.004 and the weights reach [0.50, 2.00, 0, 0, 0].
+- **Finding: plain BEL is a monotone adaptive gain, not an estimator.** With φ = s the combined weight obeys d(V − W)/dt = α·max(s,0)·s + β·s² ≥ 0 for *any* s. So f̂ = θ·s with θ non-decreasing, and it can't represent f. Its low tracking error comes from high-gain feedback: e → 0 as θ grows. On the toy plant θ reaches 29 after 200 s and keeps growing, and the error persists (RMS e 0.05). LEG, by contrast, **identifies** the true coefficients: at β = 5, T = 200 s, the weights are [0.5, 2, 0, 0, 0] and RMS e ≈ 1e-6. This explains §5's note that "plain BEL sometimes did better, sometimes diverged". For Stage 5, comparing J alone can't tell learning from gain. Also report the weight trajectories and corr(f, f̂).
+- Sign check: reversing the learning sign makes tracking diverge (NaN), which proves the update law has the right sign.
+- The robust term s/r lowers the toy error at the paper's gains.
