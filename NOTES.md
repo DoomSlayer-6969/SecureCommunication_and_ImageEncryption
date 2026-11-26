@@ -222,3 +222,35 @@ Log of each stage: what was built, test results, surprises, deviations from `REP
   With a = 1.25e8, a byte matches only if |k − k̂| ≲ 1/a = 8e-9. Measured mismatch vs an injected key offset δ follows the floor-crossing law P = δ·a (`image_key_delta.csv`, within 15% over 1e-3 ≤ δa < 1). Full garbage starts at δ ≈ 1e-8. Every learned estimator leaves a key error 7–8 orders of magnitude too large, so the receiver's image is noise (about 255/256 of bytes wrong, the chance rate). Only exact feedback linearization (f̂ = f, which needs both full states) decrypts: E decays at rate 30 and is at round-off level by t₀ = 1 s. **The paper's scheme decrypts only if the receiver regenerates the sender's exact signal, which defeats the purpose of synchronization.** The Chua observer fails for the reason found in Stage 8: e₂ → −d/α.
 - Fig 16 (replication): original, encrypted, same-key decryption (top row), and receiver decryptions with the LEG, Chua, and ideal keys (bottom row).
 - Tests: **235 passed + 9 xfailed** (full suite, slow included, ~13.5 min). Stage 9 adds 25 tests.
+
+## Stage 10: image security metrics (2026-11-26)
+
+- Built:
+  - `metrics`: `adjacent_pairs`, `adjacent_correlation`, `entropy_uniform_expected`, `chi_square_uniform`, `npcr_uaci`, `npcr_uaci_random`, `psnr_independent_uniform`, `salt_pepper`.
+  - `image_crypto`: `flip_lsb`, `ulp_shift`, `sync_state_at`, `equivalence_classes`.
+  - `belsync/paper.py`: the paper's reported numbers, as quoted in the brief. The PDF isn't in the repo, so only those values are available.
+  - `e5_image_security.py` Stage 10 part → `table2_correlation`, `table3_entropy`, `table4_differential`, `table5_noise`, `key_sensitivity`, `key_equivalence` (CSV), Figs 17–21.
+- **Numbering:** Table 2 (correlation) and Table 5 (S&P noise) are named in the brief. Tables 3/4 (entropy, NPCR/UACI) and Figs 17–21 (histograms, scatter, key sensitivity, noise, references) are my **inferred** mapping.
+- New assumption **A23**: S&P densities 0.01 / 0.05 / 0.1. The paper reports three levels without values; these reproduce the [41] column closely (below). Config also gains `n_bootstrap` (100), `corr_pairs_plot` (5000), `ulp_scan_max` (256).
+- Test-first: collection failed (ImportError), then I implemented. Two of my own test expectations were wrong and were corrected: 10·log₁₀(255²/10922.5) = **7.7476** dB (not 7.7484), and the ulp of 1.25e8 is 2⁻²⁶ (not 1.25e8·2⁻⁵²).
+- Cipher = camera ⊕ keystream(LEG y₂) (A13/A22). Results:
+  - **D9 / Table 2.** Plain h/v/d correlations are 0.975 / 0.985 / 0.965. Cipher: −0.0029 / −0.0030 / **+0.0058**. The noise scale is 1/√N ≈ 0.0039, so every cipher value is consistent with zero and the sign of the paper's ±0.0002 carries no information.
+  - **D7 / Table 3.** Cipher entropy is 7.99709 (paper 7.9973). Over 100 uniform random keystreams, entropy = 7.99719 ± 0.00029 (95% range 7.99662–7.99772), and the analytic 8 − 255/(2N ln 2) = 7.99719. The paper's 7.9973 sits at the 65th percentile and its comparator's 7.9972 at the 52nd. Their difference is **0.35 sd**, i.e. noise. Chi-square of the cipher histogram: 264.6, p = 0.33 (uniform). The GAUSS/BEL/Chua keys give 7.9971–7.9974.
+  - **D4 / Table 4.**
+    - The true differential (one plaintext pixel +1, same key) gives NPCR **0.0015%** = 1/65 536 and UACI 2e-5%. The keystream ignores the plaintext, so there is no diffusion.
+    - Plain vs cipher: NPCR 99.62%, UACI 33.17%. For two independent uniform images the reference is NPCR 99.609%, UACI 33.46%.
+    - The paper's NPCR 99.6628 is +2.2 sd from the random reference. Its **UACI 24.63 matches none of the comparisons**: plain-vs-cipher gives 33.2%, and two ciphers under different keys give 26.5% (82% NPCR, 5-ulp key, see below).
+    - The paper's numbers are therefore not a plaintext-differential test of this cipher.
+  - **D5 / Table 5** (densities 0.01 / 0.05 / 0.1):
+    - PSNR(original, decrypted noisy cipher) = **27.8 / 20.9 / 17.7 dB**. That's close to what the paper attributes to method [41] (31.8 / 21.5 / 18.4).
+    - PSNR(original, noisy cipher) = **7.77 / 7.61 / 7.38 dB**, which matches the paper's "≈ 8 dB".
+    - So the paper's Table 5 most likely reports the noisy cipher against the original (lower is worse, not "comparable or better"), and [41]'s numbers are what this XOR cipher's actual decryption gives. XOR is pixel-wise, so noise corrupts exactly the hit pixels (tested).
+  - **D6 / A16, key sensitivity: the 1-bit key change does nothing.**
+    - Flipping the LSB of X0[0] = 1.0 (+2.2e-16) gives a **bit-identical keystream**: 0 of 65 536 bytes differ. For the first ~0.05 s the Lü flow pulls x₁ onto x₂ at rate a₁ = 36. That shrinks the offset below half an ulp, and RK4 rounding erases it by t ≈ 0.06 s, before chaos can amplify it.
+    - Scanning X0[0] + m ulp for m = 0…256 gives only **10 distinct (X, Y) states at t₀** (`key_equivalence.csv`). Whole runs of neighbouring keys (up to ~70 ulps) produce the same keystream, so the effective key space along X0[0] is ~25× coarser than float64.
+    - The full state including weights has 49 classes, but a weight-only ulp difference is also absorbed: m = 3 differs only in V, W at t₀ and still gives an identical keystream (checked). Classes are therefore defined on (X, Y).
+    - The smallest surviving change, **+5 ulp**, leaves the first **5237 bytes (20 rows, 7.8%) identical**: the key difference needs until t = 6.2 s to grow from ~1e-15 to 1/a = 8e-9, at 1.09 /s, close to the Lü LLE of 1.32. Overall 82.3% of bytes differ.
+    - PSNR between the two cipher images is **8.77 dB** vs the paper's claim < 5 dB. Two independent uniform images give 7.75 dB analytically, and < 5 dB would need MSE > 20 563, i.e. *anti*-correlated ciphers. The claim is not achievable by any XOR keystream cipher whose output looks uniform.
+    - A 1-bit change of a (ulp of 1.25e8) changes no bytes at all.
+    - b = 539 → 538 changes every byte, but only by K ⊕ (K−1), which sets few bits. The wrong-key decryption shows the image at **24.3 dB** (Fig 19).
+- Tests: Stage 10 adds 27 tests (20 fast, 7 slow). Full suite: **262 passed + 9 xfailed** (slow included, ~13.5 min). Regenerating the Stage 9 outputs with the new config left them byte-identical.

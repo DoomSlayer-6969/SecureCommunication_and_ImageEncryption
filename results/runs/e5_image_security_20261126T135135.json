@@ -1,0 +1,347 @@
+{
+  "name": "e5_image_security",
+  "config_hash": "aa5a4cf91e2a6388",
+  "seed": 20260680,
+  "git_commit": "e73459e4a16fbeca730bb108e494b732a5c231ec",
+  "wall_time_s": 100.55748327699985,
+  "timestamp_utc": "20261126T135135",
+  "results": {
+    "LEG/same_key": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.997086665597713
+    },
+    "LEG/sender_x2_receiver_y2": {
+      "mismatch": 0.9964141845703125,
+      "psnr": 7.797024536532944,
+      "entropy_cipher": 7.997821830075997
+    },
+    "GAUSS/same_key": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.99743699234755
+    },
+    "GAUSS/sender_x2_receiver_y2": {
+      "mismatch": 0.9959869384765625,
+      "psnr": 7.796889282256544,
+      "entropy_cipher": 7.997821830075997
+    },
+    "BEL/same_key": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.997160446860439
+    },
+    "BEL/sender_x2_receiver_y2": {
+      "mismatch": 0.995819091796875,
+      "psnr": 7.818941488033189,
+      "entropy_cipher": 7.997821830075997
+    },
+    "ideal/same_key": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.997821830075997
+    },
+    "ideal/sender_x2_receiver_y2": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.997821830075997
+    },
+    "chua/same_key": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.997071160263834
+    },
+    "chua/sender_x2_receiver_y2": {
+      "mismatch": 0.9960479736328125,
+      "psnr": 7.785515111410443,
+      "entropy_cipher": 7.997071160263834
+    },
+    "entropy_plain": 7.115588087585831,
+    "stage10": {
+      "table2": [
+        {
+          "image": "plain",
+          "direction": "h",
+          "corr": 0.974901424510254,
+          "corr_sampled": 0.9754637616037615,
+          "n_pairs": 65280,
+          "noise_sd_1_over_sqrtN": 0.003913901819282185,
+          "paper": ""
+        },
+        {
+          "image": "plain",
+          "direction": "v",
+          "corr": 0.9849199630673067,
+          "corr_sampled": 0.9826792957731516,
+          "n_pairs": 65280,
+          "noise_sd_1_over_sqrtN": 0.003913901819282185,
+          "paper": ""
+        },
+        {
+          "image": "plain",
+          "direction": "d",
+          "corr": 0.9646660971326854,
+          "corr_sampled": 0.9650304634719999,
+          "n_pairs": 65025,
+          "noise_sd_1_over_sqrtN": 0.00392156862745098,
+          "paper": ""
+        },
+        {
+          "image": "cipher",
+          "direction": "h",
+          "corr": -0.002939413838145197,
+          "corr_sampled": -0.010017451683231381,
+          "n_pairs": 65280,
+          "noise_sd_1_over_sqrtN": 0.003913901819282185,
+          "paper": ""
+        },
+        {
+          "image": "cipher",
+          "direction": "v",
+          "corr": -0.0029825094171562778,
+          "corr_sampled": 0.010052884533263388,
+          "n_pairs": 65280,
+          "noise_sd_1_over_sqrtN": 0.003913901819282185,
+          "paper": ""
+        },
+        {
+          "image": "cipher",
+          "direction": "d",
+          "corr": 0.00579084324267748,
+          "corr_sampled": 0.02269802372751056,
+          "n_pairs": 65025,
+          "noise_sd_1_over_sqrtN": 0.00392156862745098,
+          "paper": "-0.0002 (Table 2) / 0.0002 (text)"
+        }
+      ],
+      "table3": [
+        {
+          "quantity": "plain",
+          "value": 7.115588087585831,
+          "std": "",
+          "lo": "",
+          "hi": "",
+          "paper": 6.983,
+          "note": "A14 image camera"
+        },
+        {
+          "quantity": "cipher",
+          "value": 7.997086665597713,
+          "std": "",
+          "lo": "",
+          "hi": "",
+          "paper": 7.9973,
+          "note": "LEG key (A13, A22)"
+        },
+        {
+          "quantity": "cipher_GAUSS_key",
+          "value": 7.99743699234755,
+          "std": "",
+          "lo": "",
+          "hi": "",
+          "paper": "",
+          "note": ""
+        },
+        {
+          "quantity": "cipher_BEL_key",
+          "value": 7.997160446860439,
+          "std": "",
+          "lo": "",
+          "hi": "",
+          "paper": "",
+          "note": ""
+        },
+        {
+          "quantity": "cipher_chua_key",
+          "value": 7.997071160263834,
+          "std": "",
+          "lo": "",
+          "hi": "",
+          "paper": "",
+          "note": ""
+        },
+        {
+          "quantity": "bootstrap_uniform",
+          "value": 7.997188992865059,
+          "std": 0.00028765265027023263,
+          "lo": 7.9966147115077755,
+          "hi": 7.997717371135815,
+          "paper": "",
+          "note": "100 uniform random keystreams; paper 7.9973 at percentile 65, ref 7.9972 at 52"
+        },
+        {
+          "quantity": "expected_uniform_analytic",
+          "value": 7.997193243137919,
+          "std": "",
+          "lo": "",
+          "hi": "",
+          "paper": "",
+          "note": "8 - 255/(2 N ln 2)"
+        },
+        {
+          "quantity": "paper_difference_in_sd",
+          "value": 0.3476415041051173,
+          "std": "",
+          "lo": "",
+          "hi": "",
+          "paper": "",
+          "note": "(7.9973 - 7.9972) / sd"
+        },
+        {
+          "quantity": "chi_square_cipher",
+          "value": 264.5546875,
+          "std": "",
+          "lo": "",
+          "hi": "",
+          "paper": "",
+          "note": "p = 0.327 (255 dof)"
+        }
+      ],
+      "table4": [
+        {
+          "comparison": "one_pixel_plaintext_change",
+          "npcr": 0.00152587890625,
+          "uaci": 1.7951516544117648e-05,
+          "npcr_z_vs_random": -4087.9295497747476,
+          "paper_npcr": 99.6628,
+          "paper_uaci": 24.631
+        },
+        {
+          "comparison": "plain_vs_cipher",
+          "npcr": 99.62158203125,
+          "uaci": 33.17360073912378,
+          "npcr_z_vs_random": 0.5009794328681196,
+          "paper_npcr": 99.6628,
+          "paper_uaci": 24.631
+        },
+        {
+          "comparison": "cipher_vs_cipher_key_change_x0_5ulp",
+          "npcr": 82.2998046875,
+          "uaci": 26.493326822916668,
+          "npcr_z_vs_random": -710.3888358069936,
+          "paper_npcr": 99.6628,
+          "paper_uaci": 24.631
+        },
+        {
+          "comparison": "random_reference",
+          "npcr": 99.609375,
+          "uaci": 33.463541666666664,
+          "npcr_z_vs_random": 0.0,
+          "paper_npcr": 99.6628,
+          "paper_uaci": 24.631
+        },
+        {
+          "comparison": "paper",
+          "npcr": 99.6628,
+          "uaci": 24.631,
+          "npcr_z_vs_random": 2.192574562384399,
+          "paper_npcr": 99.6628,
+          "paper_uaci": 24.631
+        }
+      ],
+      "table5": [
+        {
+          "density": 0.01,
+          "psnr_decrypted": 27.769533218806274,
+          "psnr_noisy_cipher": 7.774841781745973,
+          "psnr_cipher_vs_noisy_cipher": 24.6882790234855,
+          "frac_pixels_corrupted": 0.00994873046875,
+          "paper_approx": 8.0,
+          "ref41_as_reported": 31.8
+        },
+        {
+          "density": 0.05,
+          "psnr_decrypted": 20.89494627453305,
+          "psnr_noisy_cipher": 7.610590728266127,
+          "psnr_cipher_vs_noisy_cipher": 17.812728194782224,
+          "frac_pixels_corrupted": 0.0498504638671875,
+          "paper_approx": 8.0,
+          "ref41_as_reported": 21.5
+        },
+        {
+          "density": 0.1,
+          "psnr_decrypted": 17.731956605201663,
+          "psnr_noisy_cipher": 7.378569984432656,
+          "psnr_cipher_vs_noisy_cipher": 14.69626568876096,
+          "frac_pixels_corrupted": 0.0997161865234375,
+          "paper_approx": 8.0,
+          "ref41_as_reported": 18.4
+        }
+      ],
+      "key_sensitivity": [
+        {
+          "variant": "x0_lsb",
+          "x0_shift_ulp": 1,
+          "mismatch_rate": 0.0,
+          "first_mismatch_index": -1,
+          "first_mismatch_t": "",
+          "first_mismatch_row": -1,
+          "frac_rows_before_first_mismatch": 1.0,
+          "psnr_cipher_pair": Infinity,
+          "npcr_cipher_pair": 0.0,
+          "uaci_cipher_pair": 0.0,
+          "psnr_decrypt_wrong_key": Infinity,
+          "psnr_ref_independent_uniform": 7.7475830748630425,
+          "paper_psnr_max": 5.0,
+          "dk_growth_rate": ""
+        },
+        {
+          "variant": "x0_min_surviving",
+          "x0_shift_ulp": 5,
+          "mismatch_rate": 0.822998046875,
+          "first_mismatch_index": 5237,
+          "first_mismatch_t": 6.237,
+          "first_mismatch_row": 20,
+          "frac_rows_before_first_mismatch": 0.078125,
+          "psnr_cipher_pair": 8.76678831491702,
+          "npcr_cipher_pair": 82.2998046875,
+          "uaci_cipher_pair": 26.493326822916668,
+          "psnr_decrypt_wrong_key": 8.878014991227746,
+          "psnr_ref_independent_uniform": 7.7475830748630425,
+          "paper_psnr_max": 5.0,
+          "dk_growth_rate": 1.085623385172925
+        },
+        {
+          "variant": "a_lsb",
+          "x0_shift_ulp": 0,
+          "mismatch_rate": 0.0,
+          "first_mismatch_index": -1,
+          "first_mismatch_t": "",
+          "first_mismatch_row": -1,
+          "frac_rows_before_first_mismatch": 1.0,
+          "psnr_cipher_pair": Infinity,
+          "npcr_cipher_pair": 0.0,
+          "uaci_cipher_pair": 0.0,
+          "psnr_decrypt_wrong_key": Infinity,
+          "psnr_ref_independent_uniform": 7.7475830748630425,
+          "paper_psnr_max": 5.0,
+          "dk_growth_rate": ""
+        },
+        {
+          "variant": "b_lsb",
+          "x0_shift_ulp": 0,
+          "mismatch_rate": 1.0,
+          "first_mismatch_index": 0,
+          "first_mismatch_t": 1.0,
+          "first_mismatch_row": 0,
+          "frac_rows_before_first_mismatch": 0.0,
+          "psnr_cipher_pair": 23.929950184083914,
+          "npcr_cipher_pair": 100.0,
+          "uaci_cipher_pair": 1.8100274777879901,
+          "psnr_decrypt_wrong_key": 24.257381197894,
+          "psnr_ref_independent_uniform": 7.7475830748630425,
+          "paper_psnr_max": 5.0,
+          "dk_growth_rate": ""
+        }
+      ],
+      "key_equivalence_summary": [
+        {
+          "keys": 257,
+          "distinct_XY_states_at_t0": 10,
+          "distinct_full_states_at_t0": 49,
+          "m_min_surviving": 5
+        }
+      ]
+    }
+  }
+}

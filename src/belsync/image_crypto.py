@@ -94,3 +94,36 @@ def key_signal(cfg: dict, n: int, source: str = "sync", ideal: bool = False, X0=
     for name, col in names.items():
         out[name] = x[sel, col]
     return out
+
+
+def flip_lsb(x: float) -> float:
+    """Flip the least significant mantissa bit of a float64 (A16 '1-bit key change')."""
+    return float(np.array([x], np.float64).view(np.int64).__xor__(1).view(np.float64)[0])
+
+
+def ulp_shift(x: float, m: int) -> float:
+    """x moved by m units in the last place (m >= 0)."""
+    v = np.array([x], np.float64)
+    return float((v.view(np.int64) + np.int64(m)).view(np.float64)[0])
+
+
+def sync_state_at(cfg: dict, X0, T: float | None = None, arm: str | None = None,
+                  input_mode: str | None = None) -> np.ndarray:
+    """Full state of the 4.1 key loop at T (default key_t0), started from drive IC X0."""
+    from .sync import SyncLoop
+
+    im = cfg["image"]
+    loop = SyncLoop(cfg, arm or im["key_arm"], input_mode or im["key_input"])
+    T = float(im["key_t0"] if T is None else T)
+    dt = float(cfg["sim"]["dt"])
+    n = int(round(T / dt))
+    _, x = rk4(loop.rhs, loop.x0(X0, None), 0.0, T, dt, record_every=n)
+    return x[-1]
+
+
+def equivalence_classes(states) -> np.ndarray:
+    """Label bitwise-identical states with the same integer, in order of first appearance."""
+    seen, out = {}, []
+    for s in states:
+        out.append(seen.setdefault(np.asarray(s, np.float64).tobytes(), len(seen)))
+    return np.array(out)

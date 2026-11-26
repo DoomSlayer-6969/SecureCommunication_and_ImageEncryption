@@ -94,6 +94,10 @@ image:
   key_change: x0_lsb       # A16
   key_arm: LEG             # A22 arm of the 4.1 loop that produces the synchronized key signal (paper's method)
   key_input: time          # A22
+  sp_densities: [0.01, 0.05, 0.1]   # A23 salt & pepper densities (paper reports three levels, values not given)
+  n_bootstrap: 100                  # D7 random keystreams for the entropy reference distribution
+  corr_pairs_plot: 5000             # Fig 18 scatter sample
+  ulp_scan_max: 256                 # A16 follow-up: X0[0] + m ulp, m = 0..ulp_scan_max, equivalence classes at key_t0
 
 calibration:            # Stage 5, frozen. experiments/e1_calibrate.py -> results/tables/calibration_grid.csv
   rule: "keep A4 default poles; bisect log10(q) so BEL J matches paper (alpha, beta, r as published); stable points only"
@@ -126,4 +130,5 @@ assumptions:
   A19: {desc: "Observer estimator Q, r and basis", paths: [chua.q_obs, chua.r_obs, chua.observer_arm, chua.observer_input]}
   A20: {desc: "Encrypted-channel message and amplitude (Fig 15)", paths: [cipher.message, cipher.message_amp]}
   A21: {desc: "f1 outside its printed domain |m+K| <= 2h", paths: [cipher.mode]}
+  A23: {desc: "Salt-and-pepper noise densities (Table 5)", paths: [image.sp_densities]}
   A22: {desc: "Arm and basis input of the sync loop that generates the image key signal", paths: [image.key_arm, image.key_input]}

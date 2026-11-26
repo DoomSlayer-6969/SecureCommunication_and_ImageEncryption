@@ -1,0 +1,5 @@
+variant,x0_shift_ulp,mismatch_rate,first_mismatch_index,first_mismatch_t,first_mismatch_row,frac_rows_before_first_mismatch,psnr_cipher_pair,npcr_cipher_pair,uaci_cipher_pair,psnr_decrypt_wrong_key,psnr_ref_independent_uniform,paper_psnr_max,dk_growth_rate
+x0_lsb,1,0,-1,,-1,1,inf,0,0,inf,7.74758,5,
+x0_min_surviving,5,0.822998,5237,6.237,20,0.078125,8.76679,82.2998,26.4933,8.87801,7.74758,5,1.08562
+a_lsb,0,0,-1,,-1,1,inf,0,0,inf,7.74758,5,
+b_lsb,0,1,0,1,0,0,23.93,100,1.81003,24.2574,7.74758,5,

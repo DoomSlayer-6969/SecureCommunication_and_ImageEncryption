@@ -1,0 +1,10 @@
+quantity,value,std,lo,hi,paper,note
+plain,7.11559,,,,6.983,A14 image camera
+cipher,7.99709,,,,7.9973,"LEG key (A13, A22)"
+cipher_GAUSS_key,7.99744,,,,,
+cipher_BEL_key,7.99716,,,,,
+cipher_chua_key,7.99707,,,,,
+bootstrap_uniform,7.99719,0.000287653,7.99661,7.99772,,"100 uniform random keystreams; paper 7.9973 at percentile 65, ref 7.9972 at 52"
+expected_uniform_analytic,7.99719,,,,,8 - 255/(2 N ln 2)
+paper_difference_in_sd,0.347642,,,,,(7.9973 - 7.9972) / sd
+chi_square_cipher,264.555,,,,,p = 0.327 (255 dof)

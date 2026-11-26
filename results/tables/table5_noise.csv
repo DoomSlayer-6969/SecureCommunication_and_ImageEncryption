@@ -1,0 +1,4 @@
+density,psnr_decrypted,psnr_noisy_cipher,psnr_cipher_vs_noisy_cipher,frac_pixels_corrupted,paper_approx,ref41_as_reported
+0.01,27.7695,7.77484,24.6883,0.00994873,8,31.8
+0.05,20.8949,7.61059,17.8127,0.0498505,8,21.5
+0.1,17.732,7.37857,14.6963,0.0997162,8,18.4

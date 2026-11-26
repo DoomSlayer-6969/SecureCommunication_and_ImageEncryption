@@ -1,0 +1,6 @@
+comparison,npcr,uaci,npcr_z_vs_random,paper_npcr,paper_uaci
+one_pixel_plaintext_change,0.00152588,1.79515e-05,-4087.93,99.6628,24.631
+plain_vs_cipher,99.6216,33.1736,0.500979,99.6628,24.631
+cipher_vs_cipher_key_change_x0_5ulp,82.2998,26.4933,-710.389,99.6628,24.631
+random_reference,99.6094,33.4635,0,99.6628,24.631
+paper,99.6628,24.631,2.19257,99.6628,24.631
