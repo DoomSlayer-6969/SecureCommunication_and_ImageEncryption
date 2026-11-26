@@ -38,3 +38,22 @@ Log of each stage: what was built, test results, surprises, deviations from `REP
   - Chua is bounded for both γ values. The Chua Jacobian is correct on the outer (slope b) segment. `chua_rhs` inputs work as eqs 43–44 need: `d` enters x1 only, `extra` is additive, `y_nl` replaces x1 inside g only.
   - The gate figure `attractors.png` exists.
 - Tests: 31 passed (`-m "slow or not slow"`, ~28 s).
+
+## Stage 2: basis functions (2026-11-26)
+
+- Built: `bases.py` with `legendre(z, m)` (recursion), `legendre_closed` (eq 33), `gaussian_rbf` (eq 7: exp(−(z−μ)²/σ²)), `bel_sensory`, and `make_basis(kind, input_mode, params)`. The factory returns a callable `Basis` with `.nb`; φ(t, E, s) → (3, nb). It also has `approximation_rms`, `param_count_table`, and `write_param_count_csv`. `experiments/e0_bases.py` writes `results/tables/basis_param_counts.csv` and `basis_approx.csv`.
+- Test-first: the tests failed (ImportError), then I implemented. Tests: 37 in stage 2, **68 passed in total** (slow included).
+- **Finding (offline approximation, deviation from plan).** The plan wanted RMS < 0.05 for both bases when fitting h(z) = sin(3z) + z² on [−1, 1] with 5 functions. Results:
+
+  | basis | setting | n | RMS |
+  |---|---|---|---|
+  | LEG | order 4 (paper, P0..P4) | 5 | **0.0546** (fails 0.05) |
+  | LEG | order 5 | 6 | 0.0032 |
+  | LEG | order 7 | 8 | 0.0001 |
+  | GAUSS | σ = 0.25 | 5 | 0.176 |
+  | GAUSS | σ = 0.5 (default) | 5 | 0.0483 |
+  | GAUSS | σ = 1.0 | 5 | 0.0136 |
+
+  I verified the LEG value two ways: numpy `legfit` matches to 1e-10, and the continuous L2 projection gives 0.0545. The residual is the odd P5 component of sin(3z), which P0..P4 can't represent. So with equal basis counts, **the static approximation test does not favour Legendre**: Gaussian with σ = 1 is 4× better. The result depends strongly on the test function and on σ, so it is weak evidence either way. The dynamic comparison in Stages 5–6 is what counts. Test changed to: fits work (< 0.1), GAUSS meets 0.05, LEG matches legfit, and LEG crosses 0.05 at order 5 (this pins down the cause).
+- **D3 (parameter counts).** Only V and W adapt (eqs 35–36), so GAUSS and LEG both have 2·5 = 10 adaptive parameters per channel (30 in total); BEL has 2 per channel (6 in total). The fixed design choices are μ (5) + σ (1) = 6 for GAUSS and ω + order = 2 for LEG. Neither count reproduces the paper's "15 vs 6 trainable". If the paper counts the Gaussian's fixed μ and σ as trainable, that's a property of a *different* algorithm (a CRBENN with adaptive centers), not the one being compared here.
+- Audit fix: `bel_sensory` returned a view of `s`, so modifying φ in place would have corrupted `s`. The new test caught it, and the function now copies. Also added: |φ| ≤ 1 for any t and E (including |E| up to 1e6) in both input modes, list inputs, and output-CSV checks.

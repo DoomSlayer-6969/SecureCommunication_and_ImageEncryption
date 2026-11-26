@@ -1,0 +1,4 @@
+arm,basis_per_channel,adaptive_per_channel,adaptive_total,fixed_design_params,fixed_design_desc,paper_claim_trainable
+BEL,1,2,6,0,none,not stated
+GAUSS,5,10,30,6,"centers mu_j (5), width sigma (1)",15
+LEG,5,10,30,2,"omega, order m",6

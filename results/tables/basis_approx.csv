@@ -1,0 +1,9 @@
+basis,setting,n_basis,rms_residual,is_default
+LEG,order=3,4,0.054595,False
+LEG,order=4,5,0.054595,True
+LEG,order=5,6,0.003207,False
+LEG,order=6,7,0.003207,False
+LEG,order=7,8,0.000106,False
+GAUSS,sigma=0.25,5,0.175988,False
+GAUSS,sigma=0.5,5,0.048265,True
+GAUSS,sigma=1.0,5,0.013561,False
