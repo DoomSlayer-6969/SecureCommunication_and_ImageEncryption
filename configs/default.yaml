@@ -65,6 +65,16 @@ chua:
   observer_poles: [-20.0, -25.0, -30.0]   # A10
   adaptation: oracle    # A12 oracle | innovation | none
   disturbance: cos
+  use_gamma: alt        # A11 Stage 7 decision: alt (0.0385, chaotic carrier) | printed (0.385, quasi-periodic)
+  q_obs: 1.0            # A19 observer Lyapunov Q = q_obs I (paper gives none)
+  r_obs: 0.08           # A19 robust term, paper's r reused
+  observer_arm: LEG     # A19 paper's estimator for section 4.2
+  observer_input: time  # A19 z = sin(omega t), omega = basis.omega
+  message_amp: 1.0      # A18
+  sine_freq: 20.0       # paper: sin(20 t)
+  multifreq_w: [1.0, 10.0, 50.0]   # paper: piecewise sine on [0,3), [3,7), [7,10]
+  multifreq_edges: [3.0, 7.0]
+  square_period: 2.0    # A18 (paper does not state)
 
 cipher:
   n: 30
@@ -100,10 +110,12 @@ assumptions:
   A8:  {desc: "Gaussian centers / width", paths: [basis.gauss_centers, basis.gauss_sigma]}
   A9:  {desc: "rho in eqs 20-21 (unused)", paths: [control.rho]}
   A10: {desc: "Chua observer poles", paths: [chua.observer_poles]}
-  A11: {desc: "Chua a, b, gamma", paths: [chua.a, chua.b, chua.gamma, chua.gamma_alt]}
+  A11: {desc: "Chua a, b, gamma (+ which gamma is used)", paths: [chua.a, chua.b, chua.gamma, chua.gamma_alt, chua.use_gamma]}
   A12: {desc: "Observer adaptation signal", paths: [chua.adaptation]}
   A13: {desc: "Synchronized key signal for image cipher", paths: [image.key_signal, image.key_t0, image.key_dt]}
   A14: {desc: "Test image", paths: [image.source, image.size]}
   A15: {desc: "Integrator step", paths: [sim.dt]}
   A16: {desc: "1-bit key change definition", paths: [image.key_change]}
   A17: {desc: "Convergence-time definition", paths: [metrics.conv_frac, metrics.conv_fracs, metrics.conv_hold]}
+  A18: {desc: "Message amplitude and square-wave period", paths: [chua.message_amp, chua.square_period]}
+  A19: {desc: "Observer estimator Q, r and basis", paths: [chua.q_obs, chua.r_obs, chua.observer_arm, chua.observer_input]}

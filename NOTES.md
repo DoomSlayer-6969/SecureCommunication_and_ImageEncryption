@@ -155,3 +155,28 @@ Log of each stage: what was built, test results, surprises, deviations from `REP
 - **Verdict (Stage 6 gate).** *Does LEG beat GAUSS?* With the paper's time input z = sin(ωt): yes, consistently in sign across all 20 ICs and every factor level except σ = 1, but by only ~1–3% at the published α, β. That's far below the J differences the paper reports, and below what any practical criterion would notice. The gap grows to ~17% only when β is raised 100×. With state input there's no consistent winner (−12% to +4% depending on the factor; n.s. at the default). *Is it robust?* The time-input sign is robust; the size is not (it depends on β, σ, and q). *Does LEG beat the plain-BEL estimator, the comparison the paper actually reports (§4.1)?* **No**: BEL has lower J in every non-divergent cell. The cause is structural (Stage 3): with φ = s, BEL is a monotone adaptive gain, not an estimator. The paper's headline (LEG J = 0.1661 < BEL J = 0.226) does not replicate under these assumptions.
 - Tests: **158 passed + 8 xfailed** (slow included, ~12 min). The tests also check that the sweep tables are complete (one row per cell × IC, nothing blank, every divergence classified).
 - Side effect: the slow Stage 1 test regenerates `lle.csv`. After the batch refactor, the Genesio c = 1.15 LLE reads 0.0985 instead of 0.0995 (−1%), while Lü and Chua are unchanged to 5 digits. This is consistent with a last-bit floating-point difference in the refactored Genesio RHS, amplified over the 1000 s chaotic trajectory. It's within finite-time LLE noise, and the chaotic/non-chaotic classification is unchanged.
+
+## Stage 7: observer-based secure communication (2026-11-26)
+
+- Built:
+  - `observer.py`: `chua_params`, `observer_gain` (place_poles on (A_cᵀ, Cᵀ)), `make_message`, `ObserverLoop` with three adaptation variants, `simulate_observer`.
+  - `experiments/e3_secure_comm.py` → `comm_rms.csv`, fig12/13/14, `fig_transmitter_growth.png`.
+- New assumptions: **A18** (message amplitude 1, square period 2 s) and **A19** (observer estimator: Q = I, r = 0.08, LEG basis, time input). The paper gives none of these.
+- **γ decision (A11):** `chua.use_gamma: alt` (0.0385). A chaotic carrier is the point of the scheme, and the printed 0.385 is quasi-periodic (Stage 1). Both are reported. Since g_c(y′) appears identically in the transmitter and the observer, the error dynamics ė = (A_c − LC)e + B_d(d − f̂ − u_r) don't depend on the transmitter state at all. γ enters only through A_c, so the RMS differs by just ~5% between γ values.
+- Observer poles placed at [−20, −25, −30] for both γ. (A_c, C) is observable. L = [64.0, 176.8, 1382.0] for γ = 0.0385.
+- Test-first: collection failed (ImportError), then I implemented. **22 Stage 7 tests pass.**
+- **Message cancellation verified:** with d = 0 and no estimator, e(t) is identical (≤ 1e-9) for sine vs square messages, while the transmitters differ. With d = cos t and the oracle estimator, the recovery error is still message-independent. m_r − m = e₁ exactly.
+- **Results (γ = 0.0385, d = cos t, RMS(m_r − m) over [1, 10] s, `comm_rms.csv`):**
+
+  | variant | sine | multifreq | square |
+  |---|---|---|---|
+  | oracle (LEG) | 0.00051 | 0.00051 | 0.00051 |
+  | innovation (LEG) | **0.44** | **0.32** | **0.22** |
+  | none (Luenberger) | 0.00066 | 0.00066 | 0.00066 |
+
+  Oracle with GAUSS: 0.000512; with BEL: 0.000518 (LEG ~1% and 2% better). Oracle and none are identical across messages, which is the cancellation property again. The plan's oracle threshold of 0.05 is met with a 100× margin.
+- **Finding: the estimator contributes almost nothing here.** Fast observer poles alone suppress d to ~7e-4. Also, with z = sin(ωt), ω = 1, **d = cos t is exactly orthogonal to every function of sin t** over a period (symmetry t → π − t), so the LEG estimator can't represent d at *any* order (tested: projection coefficients are 0 to 1e-10). The 23% gain of oracle over none comes from the robust term u_r, not from learning.
+- **Finding: the innovation variant leaks the message.** s ∝ y′ − Cx̂ = e₁ + m, so f̂ and u_r are driven by m and distort recovery by 22–44% of the message amplitude. The error scales with the amplitude (tested). `oracle` is not implementable (it needs e). So the paper's scheme has no implementable adaptive variant that beats plain Luenberger.
+- **Finding: unit-amplitude messages drive the transmitter off its attractor.** With m = 0, |x₂| < 0.6 for both γ. The injection L·m with |L| ~ 1e3 pushes the 3-segment Chua into its outer regions, where the dynamics are unstable saddle-foci. Max|X| over 10 s: sine 755, multifreq 748, square 3.3e4. For the square wave the growth is exponential (~0.22 s⁻¹; 3.3e5 by t = 20 s). Recovery stays exact (1.6e-9) because e never sees X, but a physical circuit would saturate. A sine at amplitude 0.01 stays bounded (max|X| ≈ 5), but then the disturbance-induced error is 5–7% of the message. Even a 0.01 square wave leaves the attractor (350): the discontinuity in L·m kicks x₃.
+- **Consequence for Stage 8:** the cipher key is K = x₂ with precondition |x₂| ≤ h = 2, and the encrypted signal |En| ≤ 2 is injected as the message. Expect the transmitter to leave the attractor and K to violate the range. Stage 8's range test will catch that.
+- Tests: **180 passed + 8 xfailed** (full suite, slow included, ~13 min).
