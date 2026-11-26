@@ -1,0 +1,24 @@
+{
+  "name": "e4_encrypted_comm",
+  "config_hash": "aa5a4cf91e2a6388",
+  "seed": 20260680,
+  "git_commit": "5fb0e0b4e7e310d3804a1056fb9902e7a6607522",
+  "wall_time_s": 94.36599892699996,
+  "timestamp_utc": "20261126T145721",
+  "results": {
+    "oracle/True/alt/modular/time": 1.423321930025026,
+    "oracle/True/printed/modular/time": 1.4249468448902258,
+    "oracle/False/alt/modular/time": 0.010840815741864698,
+    "oracle/False/printed/modular/time": 0.00967398019958692,
+    "innovation/True/alt/modular/time": 1.0979837427844377,
+    "innovation/True/printed/modular/time": 1.124581104097433,
+    "innovation/False/alt/modular/time": 1.2283850763500446,
+    "innovation/False/printed/modular/time": 1.1722387894505342,
+    "none/True/alt/modular/time": 1.3332961794310842,
+    "none/True/printed/modular/time": 1.3346512564594473,
+    "none/False/alt/modular/time": 1.385343713397192e-08,
+    "none/False/printed/modular/time": 1.3534586368002658e-08,
+    "oracle/True/alt/strict/time": 1.423321930025019,
+    "oracle/True/alt/modular/state": 1.4269259369713636
+  }
+}

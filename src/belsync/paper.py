@@ -9,6 +9,8 @@ PAPER = {
     "t_conv_LEG": 0.03,        # s, "about"
     "t_conv_BEL": 0.6,         # s, "about"
     "mse_reduction_claim_pct": 6.0,   # abstract / 4.1 (D1)
+    "params_GAUSS": 15,               # "trainable parameters", Gaussian CRBENN (D3)
+    "params_LEG": 6,                  # "trainable parameters", Legendre (D3)
     # image security (section 5)
     "entropy_plain": 6.9830,
     "entropy_cipher": 7.9973,

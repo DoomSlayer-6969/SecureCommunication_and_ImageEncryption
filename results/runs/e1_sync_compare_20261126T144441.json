@@ -1,0 +1,35 @@
+{
+  "name": "e1_sync_compare",
+  "config_hash": "aa5a4cf91e2a6388",
+  "seed": 20260680,
+  "git_commit": "5fb0e0b4e7e310d3804a1056fb9902e7a6607522",
+  "wall_time_s": 30.40551055400101,
+  "timestamp_utc": "20261126T144441",
+  "results": {
+    "BEL/n/a": {
+      "J": 0.2256098938027049,
+      "conv_5pct": 0.405,
+      "corr_f_fhat_mean": 0.9989388793109927
+    },
+    "GAUSS/time": {
+      "J": 1.2675915500252632,
+      "conv_5pct": 0.464,
+      "corr_f_fhat_mean": 0.10187720480924828
+    },
+    "LEG/time": {
+      "J": 1.250258142384816,
+      "conv_5pct": 0.464,
+      "corr_f_fhat_mean": 0.06492797039418709
+    },
+    "GAUSS/state": {
+      "J": 1.1345489363670043,
+      "conv_5pct": 0.462,
+      "corr_f_fhat_mean": 0.8898706839571678
+    },
+    "LEG/state": {
+      "J": 1.1358802014701013,
+      "conv_5pct": 0.462,
+      "corr_f_fhat_mean": 0.9337637177593024
+    }
+  }
+}

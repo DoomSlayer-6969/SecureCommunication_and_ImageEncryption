@@ -254,3 +254,24 @@ Log of each stage: what was built, test results, surprises, deviations from `REP
     - A 1-bit change of a (ulp of 1.25e8) changes no bytes at all.
     - b = 539 → 538 changes every byte, but only by K ⊕ (K−1), which sets few bits. The wrong-key decryption shows the image at **24.3 dB** (Fig 19).
 - Tests: Stage 10 adds 27 tests (20 fast, 7 slow). Full suite: **262 passed + 9 xfailed** (slow included, ~13.5 min). Regenerating the Stage 9 outputs with the new config left them byte-identical.
+
+## Stage 11: report (2026-11-26)
+
+- Built:
+  - `experiments/make_report.py` writes `REPORT.md` entirely from `results/tables/*.csv`, the frozen config, and `belsync.paper`. Every number in its tables comes from a file, and the verdict text pulls its figures from the same values.
+  - `experiments/run_all.py` runs every experiment in order plus the LLE test, then the report; `--report` rebuilds the report only.
+  - `paper.py` gains the D3 parameter counts (15 / 6).
+- Report contents: verdict; a paper-vs-replication row for **every** number in `PAPER` plus the qualitative Figs 12–16 claims; D1–D9 table; synchronization (single run + paired sweep); secure and encrypted communication; image security; assumptions register A1–A23 with values; deviations and limitations; reproduction commands; figure index.
+- **Full regeneration from scratch** (`run_all`, ~26 min; image key signals recomputed, not cached): every table is identical to the committed one except the `wall_per_sim_s` timing column of the two sweep tables. That confirms instruction 6 (determinism) across all 11 stages. The sweep PNGs were rewritten too.
+- Report fixes caught on review:
+  - Pipes inside cells (|k − k̂|, |m+K|, |G(j)|) broke the markdown tables and are now escaped.
+  - A hand-typed "7.5×" is now computed.
+  - LEG-vs-BEL is shown as a J ratio (×1.29 to ×30.2) and summarized only over cells with ≥ 10 of 20 finite pairs; the mostly-diverged q = 1 and q = 1e4 BEL cells are excluded.
+- Tests (`test_stage11_report.py`, 10):
+  - `REPORT.md` equals a fresh render (no stale report).
+  - Every `PAPER` key appears in the comparison table, and D1–D9 and every assumption are listed.
+  - The figure index matches `results/figures/` exactly, every link resolves, and every cited CSV exists.
+  - The headline numbers match the CSVs, and `run_all` covers every `experiments/e*.py`.
+  - The verdict's fixed sentences still hold on the data.
+- **Verdict:** see REPORT.md §1. LEG vs GAUSS is about −1.3% (time input, consistent in sign, practically negligible) and has no consistent sign with state input. BEL beats LEG everywhere it can be compared. The paper's J_LEG = 0.1661 is not reproduced. The secure-communication, encryption, and image-security claims fail or are noise-level as detailed.
+- Tests: **272 passed + 9 xfailed** (full suite, slow included, ~13.5 min).
