@@ -17,5 +17,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # experiments/ package (scripts run as python -m experiments.X)
 addopts = "-m 'not slow'"
 markers = ["slow: long-running numerical checks (run with -m 'slow or not slow')"]

@@ -55,8 +55,8 @@ def gaussian_rbf(z, centers, sigma: float) -> np.ndarray:
 
 
 def bel_sensory(s) -> np.ndarray:
-    """Plain BEL: the sensory input is s itself, one basis per channel. Shape (3, 1)."""
-    return np.array(s, dtype=float).reshape(-1, 1)  # copy: never alias the caller's s
+    """Plain BEL: the sensory input is s itself, one basis per channel. Shape (..., 3, 1)."""
+    return np.array(s, dtype=float)[..., None]  # copy: never alias the caller's s
 
 
 # ---------------------------------------------------------------- arm factory
@@ -68,6 +68,7 @@ class Basis:
     _fn: Callable
 
     def __call__(self, t: float, E: np.ndarray, s: np.ndarray) -> np.ndarray:
+        """E, s of shape (..., 3) -> phi of shape (..., 3, nb)."""
         return self._fn(t, E, s)
 
 
@@ -85,7 +86,7 @@ def make_basis(kind: str, input_mode: str, params: dict) -> Basis:
     E_scale = float(params["E_scale"])
     if input_mode == "time":
         def zfun(t, E):
-            return np.full(3, np.sin(omega * t))
+            return np.full(np.shape(E), np.sin(omega * t))
     else:
         def zfun(t, E):
             return np.tanh(np.asarray(E, dtype=float) / E_scale)

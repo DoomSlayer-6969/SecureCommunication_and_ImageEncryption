@@ -1,0 +1,29 @@
+{
+  "name": "e2_fair_sweep",
+  "config_hash": "d3bf5f24386566e5",
+  "seed": 20260680,
+  "git_commit": "f0e7af6ca2fe34103cc074da7e58a18872f505f6",
+  "wall_time_s": 387.1957253669998,
+  "timestamp_utc": "20261126T090940",
+  "results": {
+    "n_cells": 73,
+    "n_runs": 1460,
+    "n_diverged": 143,
+    "default_LEG_vs_GAUSS": [
+      {
+        "input": "time",
+        "median_rel_diff": -0.013146734034557763,
+        "ci95_lo": -0.015450122887359485,
+        "ci95_hi": -0.012103975406694077,
+        "wilcoxon_p": 1.9073486328125e-06
+      },
+      {
+        "input": "state",
+        "median_rel_diff": 0.0016748303206269824,
+        "ci95_lo": 0.0003891288112418098,
+        "ci95_hi": 0.0031129075136102765,
+        "wilcoxon_p": 0.05316925048828125
+      }
+    ]
+  }
+}

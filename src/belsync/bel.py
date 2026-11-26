@@ -52,10 +52,10 @@ class EmotionalEstimator:
 
     @staticmethod
     def fhat(phi: np.ndarray, V: np.ndarray, W: np.ndarray) -> np.ndarray:
-        return np.einsum("ij,ij->i", V - W, phi)
+        return np.einsum("...j,...j->...", V - W, phi)
 
     def weight_derivs(self, phi: np.ndarray, s: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-        s = np.asarray(s, dtype=float)[:, None]
+        s = np.asarray(s, dtype=float)[..., None]
         dV = self.alpha * phi * np.maximum(s, 0.0)
         dW = -self.beta * phi * s
         return dV, dW

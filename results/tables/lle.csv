@@ -1,6 +1,6 @@
 system,variant,lle,chaotic(lle>0.05)
 lu,A1 default,1.32154,True
 genesio,A2 default c=1.2,-0.00012,False
-genesio,A2 alt c=1.15,0.09952,True
+genesio,A2 alt c=1.15,0.09854,True
 chua,A11 printed gamma=0.385,0.00303,False
 chua,A11 alt gamma=0.0385,0.35005,True

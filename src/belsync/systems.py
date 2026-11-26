@@ -17,12 +17,16 @@ def lu_A(p: dict) -> np.ndarray:
 
 
 def lu_nonlinear(x: np.ndarray) -> np.ndarray:
-    return np.array([0.0, -x[0] * x[2], x[0] * x[1]])
+    x = np.asarray(x, dtype=float)
+    return np.stack([np.zeros_like(x[..., 0]), -x[..., 0] * x[..., 2], x[..., 0] * x[..., 1]], axis=-1)
 
 
 def lu_rhs(x: np.ndarray, p: dict) -> np.ndarray:
+    """Batch-capable: x has shape (..., 3)."""
     a, b, c = p["a"], p["b"], p["c"]
-    return np.array([a * (x[1] - x[0]), -x[0] * x[2] + b * x[1], x[0] * x[1] - c * x[2]])
+    x = np.asarray(x, dtype=float)
+    x0, x1, x2 = x[..., 0], x[..., 1], x[..., 2]
+    return np.stack([a * (x1 - x0), -x0 * x2 + b * x1, x0 * x1 - c * x2], axis=-1)
 
 
 def lu_jac(x: np.ndarray, p: dict) -> np.ndarray:
@@ -36,12 +40,17 @@ def genesio_A(p: dict) -> np.ndarray:
 
 
 def genesio_nonlinear(y: np.ndarray) -> np.ndarray:
-    return np.array([0.0, 0.0, y[0] ** 2])
+    y = np.asarray(y, dtype=float)
+    z = np.zeros_like(y[..., 0])
+    return np.stack([z, z, y[..., 0] ** 2], axis=-1)
 
 
 def genesio_rhs(y: np.ndarray, p: dict, u=0.0) -> np.ndarray:
+    """Batch-capable: y has shape (..., 3)."""
     a, b, c = p["a"], p["b"], p["c"]
-    return np.array([y[1], y[2], -a * y[0] - b * y[1] - c * y[2] + y[0] ** 2]) + u
+    y = np.asarray(y, dtype=float)
+    y0, y1, y2 = y[..., 0], y[..., 1], y[..., 2]
+    return np.stack([y1, y2, -a * y0 - b * y1 - c * y2 + y0**2], axis=-1) + u
 
 
 def genesio_jac(y: np.ndarray, p: dict) -> np.ndarray:

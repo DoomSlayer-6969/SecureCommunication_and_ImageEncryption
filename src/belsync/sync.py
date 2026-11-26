@@ -53,7 +53,7 @@ class SyncLoop:
 
     # ------------------------------------------------------------ pieces
     def lumped_f(self, X, Y) -> np.ndarray:
-        return S.genesio_rhs(Y, self.gt) - S.lu_rhs(X, self.lu) - self.A @ (Y - X)
+        return S.genesio_rhs(Y, self.gt) - S.lu_rhs(X, self.lu) - (Y - X) @ self.A.T
 
     def x0(self, X0=None, Y0=None) -> np.ndarray:
         X0 = self.cfg["ic"]["X0"] if X0 is None else X0
@@ -65,7 +65,7 @@ class SyncLoop:
         """All closed-loop signals at (t, x); used by rhs and for post-hoc diagnostics."""
         X, Y, V, W = unpack(x, self.nb)
         E = Y - X
-        s = self.P @ E
+        s = E @ self.P.T
         f = self.lumped_f(X, Y)
         phi = self.basis(t, E, s)
         if self.ideal:
@@ -74,7 +74,7 @@ class SyncLoop:
         else:
             fhat = self.est.fhat(phi, V, W)
             dV, dW = self.est.weight_derivs(phi, s)
-        u = -self.k @ E - fhat
+        u = -(E @ self.k.T) - fhat
         if self.use_ur:
             u = u - s / self.r
         return {"X": X, "Y": Y, "E": E, "s": s, "f": f, "fhat": fhat, "u": u, "dV": dV, "dW": dW}
@@ -83,7 +83,8 @@ class SyncLoop:
         p = self.parts(t, x)
         dX = S.lu_rhs(p["X"], self.lu)
         dY = S.genesio_rhs(p["Y"], self.gt, p["u"])
-        return np.concatenate([dX, dY, p["dV"].ravel(), p["dW"].ravel()])
+        lead = x.shape[:-1]
+        return np.concatenate([dX, dY, p["dV"].reshape(lead + (-1,)), p["dW"].reshape(lead + (-1,))], axis=-1)
 
 
 def simulate_sync(cfg: dict, arm: str, input_mode: str | None = None, X0=None, Y0=None,
@@ -113,3 +114,25 @@ def simulate_sync(cfg: dict, arm: str, input_mode: str | None = None, X0=None, Y
     out["arm"], out["input_mode"] = arm, loop.input_mode
     out["stability_margin"] = loop.stability_margin()
     return out
+
+
+def simulate_sync_batch(cfg: dict, arm: str, input_mode: str | None, X0s, Y0s, T: float | None = None) -> dict:
+    """N independent runs (one per IC pair) integrated together. Same model and integrator as
+    simulate_sync; rows never interact, and a diverged row is NaN-frozen without stopping the others.
+
+    Keys: t (n,), E, u (n, N, 3), diverged (N,), stability_margin.
+    """
+    from .integrate import rk4
+
+    loop = SyncLoop(cfg, arm, input_mode)
+    sim = cfg["sim"]
+    T = float(sim["T"] if T is None else T)
+    x0 = np.stack([loop.x0(a, b) for a, b in zip(np.asarray(X0s, float), np.asarray(Y0s, float))])
+    t, x = rk4(loop.rhs, x0, 0.0, T, float(sim["dt"]), record_every=int(sim["record_every"]))
+    E = x[..., 3:6] - x[..., 0:3]
+    u = np.full_like(E, np.nan)
+    with np.errstate(all="ignore"):
+        for i in range(t.size):
+            u[i] = loop.parts(t[i], x[i])["u"]
+    return {"t": t, "E": E, "u": u, "diverged": ~np.all(np.isfinite(x), axis=(0, 2)),
+            "stability_margin": loop.stability_margin(), "arm": arm, "input_mode": loop.input_mode}
