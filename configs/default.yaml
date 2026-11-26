@@ -77,8 +77,11 @@ chua:
   square_period: 2.0    # A18 (paper does not state)
 
 cipher:
-  n: 30
-  h: 2.0
+  n: 30                 # paper
+  h: 2.0                # paper
+  mode: modular         # A21 strict: f1 as printed (NaN when m+K leaves [-2h, 2h]) | modular: wrap onto [-h, h)
+  message: sine         # A20 Fig 15 message (paper does not say which)
+  message_amp: 1.0      # A20
 
 image:
   source: camera        # A14 skimage.data.camera() resized
@@ -119,3 +122,5 @@ assumptions:
   A17: {desc: "Convergence-time definition", paths: [metrics.conv_frac, metrics.conv_fracs, metrics.conv_hold]}
   A18: {desc: "Message amplitude and square-wave period", paths: [chua.message_amp, chua.square_period]}
   A19: {desc: "Observer estimator Q, r and basis", paths: [chua.q_obs, chua.r_obs, chua.observer_arm, chua.observer_input]}
+  A20: {desc: "Encrypted-channel message and amplitude (Fig 15)", paths: [cipher.message, cipher.message_amp]}
+  A21: {desc: "f1 outside its printed domain |m+K| <= 2h", paths: [cipher.mode]}

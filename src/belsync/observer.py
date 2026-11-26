@@ -9,6 +9,9 @@ Adaptation signal s for the single-channel emotional estimator (A12):
   oracle     : s = B_d^T P e                  (uses the unmeasurable e; diagnostic upper bound)
   innovation : s = P_11 (y' - C Xhat)         (measurable, but contains m)
   none       : fhat = u_r = 0                 (plain Luenberger observer)
+
+Encrypted channel (eqs 49-55, `simulate_encrypted`): the transmitter sends En = f1^n(m, x2) in place of m;
+the receiver decrypts En_hat = y' - C Xhat with key -xhat2.
 """
 from __future__ import annotations
 
@@ -20,6 +23,8 @@ from scipy.signal import place_poles
 from . import systems as S
 from .bases import make_basis
 from .bel import EmotionalEstimator
+from .cipher import NShiftCipher
+from .config import apply_overrides
 from .control import design_P
 from .integrate import rk4
 
@@ -66,8 +71,10 @@ class ObserverLoop:
     """State x = [X(3), Xhat(3), V(nb), W(nb)]."""
 
     def __init__(self, cfg: dict, message: Callable, adaptation: str | None = None, arm: str | None = None,
-                 input_mode: str | None = None, disturbance: bool = True, gamma: str | None = None):
+                 input_mode: str | None = None, disturbance: bool = True, gamma: str | None = None,
+                 cipher: NShiftCipher | None = None):
         ch = cfg["chua"]
+        self.cipher = cipher
         self.p = chua_params(cfg, gamma)
         self.adaptation = adaptation or ch["adaptation"]
         if self.adaptation not in ADAPTATIONS:
@@ -89,11 +96,12 @@ class ObserverLoop:
     def x0(self) -> np.ndarray:
         return np.concatenate([self.X0, self.Xhat0, np.zeros(2 * self.nb)])
 
-    def parts(self, t: float, x: np.ndarray) -> dict:
+    def parts(self, t: float, x: np.ndarray, diag: bool = True) -> dict:
         X, Xh = x[0:3], x[3:6]
         V, W = x[6:6 + self.nb], x[6 + self.nb:]
         m = float(self.message(t))
-        yp = X[0] + m
+        sent = m if self.cipher is None else float(self.cipher.encrypt(m, X[1]))
+        yp = X[0] + sent
         innov = yp - Xh[0]
         e = X - Xh
         d = np.cos(t) if self.disturbance else 0.0
@@ -110,13 +118,17 @@ class ObserverLoop:
             ur = s / self.r
             dV2, dW2 = self.est.weight_derivs(phi[None, :], np.array([s]))
             dV, dW = dV2[0], dW2[0]
-        return {"X": X, "Xhat": Xh, "e": e, "m": m, "yp": yp, "m_r": innov, "d": d, "s": s,
-                "fhat": fhat, "ur": ur, "dV": dV, "dW": dW}
+        out = {"X": X, "Xhat": Xh, "e": e, "m": m, "sent": sent, "yp": yp, "m_r": innov, "d": d, "s": s,
+               "fhat": fhat, "ur": ur, "dV": dV, "dW": dW}
+        if self.cipher is not None and diag:
+            out.update(En=sent, En_hat=innov, Khat=Xh[1], m_hat=float(self.cipher.decrypt(innov, Xh[1])),
+                       key_in_domain=bool(self.cipher.in_domain(m, X[1])))
+        return out
 
     def rhs(self, t: float, x: np.ndarray) -> np.ndarray:
-        p = self.parts(t, x)
+        p = self.parts(t, x, diag=False)
         gy = S.chua_gvec(p["yp"], self.p)
-        dX = self.Ac @ p["X"] + gy + BD * p["d"] + self.L * p["m"]
+        dX = self.Ac @ p["X"] + gy + BD * p["d"] + self.L * p["sent"]
         dXh = self.Ac @ p["Xhat"] + self.L * p["m_r"] + gy + BD * (p["fhat"] + p["ur"])
         return np.concatenate([dX, dXh, p["dV"], p["dW"]])
 
@@ -125,12 +137,35 @@ def simulate_observer(cfg: dict, message: str, adaptation: str | None = None, ar
                       input_mode: str | None = None, disturbance: bool = True, gamma: str | None = None,
                       T: float | None = None) -> dict:
     loop = ObserverLoop(cfg, make_message(message, cfg), adaptation, arm, input_mode, disturbance, gamma)
+    return _run(loop, cfg, T)
+
+
+def simulate_encrypted(cfg: dict, message: str | None = None, adaptation: str | None = None,
+                       arm: str | None = None, input_mode: str | None = None, disturbance: bool = True,
+                       gamma: str | None = None, T: float | None = None) -> dict:
+    """Encrypted channel (section 4.2, eqs 49-55): the transmitter sends En = f1^n(m, x2) instead of m.
+
+    The receiver recovers En_hat = y' - C Xhat and decrypts with key -Khat, Khat = xhat2.
+    Message and amplitude come from the `cipher` config block (A20).
+    """
+    c = cfg["cipher"]
+    cfg = apply_overrides(cfg, {"chua.message_amp": float(c["message_amp"])})
+    loop = ObserverLoop(cfg, make_message(message or c["message"], cfg), adaptation, arm, input_mode,
+                        disturbance, gamma, cipher=NShiftCipher.from_config(cfg))
+    return _run(loop, cfg, T)
+
+
+def _run(loop: ObserverLoop, cfg: dict, T: float | None) -> dict:
     sim = cfg["sim"]
     T = float(sim["T"] if T is None else T)
     t, x = rk4(loop.rhs, loop.x0(), 0.0, T, float(sim["dt"]), record_every=int(sim["record_every"]))
     keys = ("X", "Xhat", "e")
     out = {k: np.full((t.size, 3), np.nan) for k in keys}
-    for k in ("m", "yp", "m_r", "d", "s", "fhat", "ur"):
+    scalars = ["m", "sent", "yp", "m_r", "d", "s", "fhat", "ur"]
+    if loop.cipher is not None:
+        scalars += ["En", "En_hat", "Khat", "m_hat"]
+        out["key_in_domain"] = np.zeros(t.size, bool)
+    for k in scalars:
         out[k] = np.full(t.size, np.nan)
     for i in np.flatnonzero(np.all(np.isfinite(x), axis=1)):
         p = loop.parts(t[i], x[i])
@@ -140,3 +175,17 @@ def simulate_observer(cfg: dict, message: str, adaptation: str | None = None, ar
     out["diverged"] = bool(not np.all(np.isfinite(x)))
     out["L"] = loop.L
     return out
+
+
+def disturbance_response(cfg: dict, omega: float = 1.0, poles=None, gamma: str | None = None) -> np.ndarray:
+    """Complex steady-state gain G(j omega) = (j omega I - (A_c - L C))^{-1} B_d of the Luenberger error.
+
+    With fhat = u_r = 0 and d = cos(omega t):  e(t) -> Re(G e^{j omega t}).  As the observer poles go to
+    -inf, G_1 -> 0 but G_2 -> -1/alpha: with only x1 measured, a disturbance in the x1 equation is
+    indistinguishable from alpha * e2, so the key estimate xhat2 keeps an error ~ d / alpha.
+    """
+    ch = cfg["chua"]
+    Ac = S.chua_A(chua_params(cfg, gamma))
+    L = observer_gain(Ac, C, ch["observer_poles"] if poles is None else poles)
+    Ao = Ac - np.outer(L, C)
+    return np.linalg.solve(1j * omega * np.eye(3) - Ao, BD.astype(complex))
