@@ -1,0 +1,11 @@
+key_run,source,arm,ideal,scenario,enc_signal,dec_signal,rms_key_error,max_abs_key_error,median_abs_key_error_x_a,frac_key_error_below_1_over_a,mismatch_rate,psnr_decrypted,entropy_cipher,diverged
+LEG,sync,LEG,False,same_key,genesio_y2,genesio_y2,0,0,0,1,0,inf,7.99709,False
+LEG,sync,LEG,False,sender_x2_receiver_y2,lu_x2,genesio_y2,0.547667,2.53134,3.22957e+07,0,0.996414,7.79702,7.99782,False
+GAUSS,sync,GAUSS,False,same_key,genesio_y2,genesio_y2,0,0,0,1,0,inf,7.99744,False
+GAUSS,sync,GAUSS,False,sender_x2_receiver_y2,lu_x2,genesio_y2,0.549523,2.5406,3.27906e+07,0,0.995987,7.79689,7.99782,False
+BEL,sync,BEL,False,same_key,genesio_y2,genesio_y2,0,0,0,1,0,inf,7.99716,False
+BEL,sync,BEL,False,sender_x2_receiver_y2,lu_x2,genesio_y2,0.133088,0.981247,7.89679e+06,0,0.995819,7.81894,7.99782,False
+ideal,sync,LEG,True,same_key,genesio_y2,genesio_y2,0,0,0,1,0,inf,7.99782,False
+ideal,sync,LEG,True,sender_x2_receiver_y2,lu_x2,genesio_y2,4.511e-15,2.78777e-13,0,1,0,inf,7.99782,False
+chua,chua,LEG,False,same_key,chua_x2,chua_x2,0,0,0,1,0,inf,7.99707,False
+chua,chua,LEG,False,sender_x2_receiver_y2,chua_x2,chua_xhat2,0.0551247,0.0813403,7.02692e+06,0,0.996048,7.78552,7.99707,False

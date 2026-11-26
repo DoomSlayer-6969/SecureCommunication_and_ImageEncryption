@@ -197,3 +197,28 @@ Log of each stage: what was built, test results, surprises, deviations from `REP
 - Plan criterion that fails, recorded as a **strict xfail**: oracle decryption RMS < 0.05 with d = cos t.
 - Fig 15 (replication): transmitted En vs m, decryption with d = 0 and d = cos t, the key error against the −d/α limit, and the plaintext read off x₂.
 - Tests: **210 passed + 9 xfailed** (full suite, slow included, ~14 min). Stage 8 adds 31 tests (30 pass, 1 strict xfail).
+
+## Stage 9: image encryption (2026-11-26)
+
+- Built:
+  - `image_crypto.py`: `load_image` (A14), `keystream` (eq 61), `xor_encrypt` / `xor_decrypt` (row-major flattening), `byte_mismatch`, `key_signal`. `key_signal` samples the key candidates every `key_dt` from `key_t0` on: Lü x₂ and Genesio y₂ from the §4.1 loop under any arm or the ideal f̂ = f loop, or Chua x₂ and x̂₂ from the §4.2 observer.
+  - `metrics.entropy`, `metrics.psnr`.
+  - `experiments/e5_image_security.py` (Stage 9 part) → `image_keys.csv`, `image_key_delta.csv`, `image_candidates.csv`, `fig16_image.png`. Key signals are cached in `results/cache/` (gitignored, keyed by config hash). A fresh run takes ~3 min on 5 processes; 65 536 samples need 66.5 s of simulated time.
+- New assumption **A22**: the key signal comes from the LEG arm with time input, i.e. the paper's method (`image.key_arm`, `image.key_input`).
+- Config fix: `image.a` was written `125.0e6`, which PyYAML (YAML 1.1) loads as a **string**. It's now `1.25e+8`; `keystream` also casts a and b to float. Nothing used it before this stage.
+- Test-first: collection failed (ImportError), then I implemented.
+- **Test image (A14).** camera resized to 256×256 has entropy **7.1156** vs the paper's 6.9830, so it isn't the paper's image. Among the skimage candidates, chelsea (6.9847) and grass (7.0105) come closest. That's suggestive, not an identification, so I kept camera as A14 specifies (`image_candidates.csv`).
+- **Same keystream on both sides (A13, paper-faithful):** exact decryption for every key source. Cipher entropy is 7.9971–7.9978 (paper 7.9973; that comparison is Stage 10, D7).
+- **D8, two parties (sender keys with the drive x₂, receiver with its synchronized estimate):**
+
+  | key source | RMS key error | byte mismatch | PSNR(original, decrypted) |
+  |---|---|---|---|
+  | LEG sync (y₂) | 0.548 | 99.64% | 7.80 dB |
+  | GAUSS sync (y₂) | 0.550 | 99.60% | 7.80 dB |
+  | BEL sync (y₂) | 0.133 | 99.58% | 7.82 dB |
+  | Chua observer (x̂₂) | 0.055 | 99.60% | 7.79 dB |
+  | ideal f̂ = f (y₂) | 4.5e-15 (max 2.8e-13) | **0%** | ∞ |
+
+  With a = 1.25e8, a byte matches only if |k − k̂| ≲ 1/a = 8e-9. Measured mismatch vs an injected key offset δ follows the floor-crossing law P = δ·a (`image_key_delta.csv`, within 15% over 1e-3 ≤ δa < 1). Full garbage starts at δ ≈ 1e-8. Every learned estimator leaves a key error 7–8 orders of magnitude too large, so the receiver's image is noise (about 255/256 of bytes wrong, the chance rate). Only exact feedback linearization (f̂ = f, which needs both full states) decrypts: E decays at rate 30 and is at round-off level by t₀ = 1 s. **The paper's scheme decrypts only if the receiver regenerates the sender's exact signal, which defeats the purpose of synchronization.** The Chua observer fails for the reason found in Stage 8: e₂ → −d/α.
+- Fig 16 (replication): original, encrypted, same-key decryption (top row), and receiver decryptions with the LEG, Chua, and ideal keys (bottom row).
+- Tests: **235 passed + 9 xfailed** (full suite, slow included, ~13.5 min). Stage 9 adds 25 tests.

@@ -1,0 +1,10 @@
+image,size,entropy,diff_vs_paper,used
+camera,256,7.11559,0.132588,True
+astronaut,256,7.47092,0.487917,False
+coins,256,7.48045,0.497446,False
+chelsea,256,6.98466,0.00165632,False
+coffee,256,7.63293,0.649929,False
+page,256,7.36934,0.38634,False
+grass,256,7.01048,0.0274839,False
+gravel,256,7.12234,0.139343,False
+rocket,256,6.60198,-0.381015,False

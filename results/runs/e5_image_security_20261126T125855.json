@@ -1,0 +1,61 @@
+{
+  "name": "e5_image_security",
+  "config_hash": "d15f64a8bcb35ca8",
+  "seed": 20260680,
+  "git_commit": "448fb53c89d8e949ff68b7bf30f156423cfee565",
+  "wall_time_s": 0.7472929790001217,
+  "timestamp_utc": "20261126T125855",
+  "results": {
+    "LEG/same_key": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.997086665597713
+    },
+    "LEG/sender_x2_receiver_y2": {
+      "mismatch": 0.9964141845703125,
+      "psnr": 7.797024536532944,
+      "entropy_cipher": 7.997821830075997
+    },
+    "GAUSS/same_key": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.99743699234755
+    },
+    "GAUSS/sender_x2_receiver_y2": {
+      "mismatch": 0.9959869384765625,
+      "psnr": 7.796889282256544,
+      "entropy_cipher": 7.997821830075997
+    },
+    "BEL/same_key": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.997160446860439
+    },
+    "BEL/sender_x2_receiver_y2": {
+      "mismatch": 0.995819091796875,
+      "psnr": 7.818941488033189,
+      "entropy_cipher": 7.997821830075997
+    },
+    "ideal/same_key": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.997821830075997
+    },
+    "ideal/sender_x2_receiver_y2": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.997821830075997
+    },
+    "chua/same_key": {
+      "mismatch": 0.0,
+      "psnr": Infinity,
+      "entropy_cipher": 7.997071160263834
+    },
+    "chua/sender_x2_receiver_y2": {
+      "mismatch": 0.9960479736328125,
+      "psnr": 7.785515111410443,
+      "entropy_cipher": 7.997071160263834
+    },
+    "entropy_plain": 7.115588087585831
+  }
+}

@@ -39,3 +39,17 @@ def convergence_time(t: np.ndarray, E: np.ndarray, frac: float = 0.05, hold: flo
         else:
             i += 1
     return float("inf")
+
+
+# ---------------------------------------------------------------- image metrics
+def entropy(img) -> float:
+    """Shannon entropy (bits) of the 8-bit grey-level histogram."""
+    p = np.bincount(np.asarray(img, np.uint8).ravel(), minlength=256) / np.asarray(img).size
+    p = p[p > 0]
+    return float(-(p * np.log2(p)).sum()) + 0.0
+
+
+def psnr(ref, test, peak: float = 255.0) -> float:
+    """10 log10(peak^2 / MSE); inf for identical images."""
+    mse = np.mean((np.asarray(ref, float) - np.asarray(test, float)) ** 2)
+    return float("inf") if mse == 0 else float(10.0 * np.log10(peak**2 / mse))

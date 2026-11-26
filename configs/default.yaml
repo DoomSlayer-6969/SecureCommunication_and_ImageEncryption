@@ -86,12 +86,14 @@ cipher:
 image:
   source: camera        # A14 skimage.data.camera() resized
   size: 256
-  a: 125.0e6
+  a: 1.25e+8
   b: 539.0
   key_signal: genesio_y2   # A13
   key_t0: 1.0              # A13
   key_dt: 1.0e-3           # A13
   key_change: x0_lsb       # A16
+  key_arm: LEG             # A22 arm of the 4.1 loop that produces the synchronized key signal (paper's method)
+  key_input: time          # A22
 
 calibration:            # Stage 5, frozen. experiments/e1_calibrate.py -> results/tables/calibration_grid.csv
   rule: "keep A4 default poles; bisect log10(q) so BEL J matches paper (alpha, beta, r as published); stable points only"
@@ -124,3 +126,4 @@ assumptions:
   A19: {desc: "Observer estimator Q, r and basis", paths: [chua.q_obs, chua.r_obs, chua.observer_arm, chua.observer_input]}
   A20: {desc: "Encrypted-channel message and amplitude (Fig 15)", paths: [cipher.message, cipher.message_amp]}
   A21: {desc: "f1 outside its printed domain |m+K| <= 2h", paths: [cipher.mode]}
+  A22: {desc: "Arm and basis input of the sync loop that generates the image key signal", paths: [image.key_arm, image.key_input]}
