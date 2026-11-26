@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "belsync"
+version = "0.1.0"
+description = "Replication of Legendre-polynomial BEL chaos synchronization & image encryption (Rahiman et al., MTAP 2026)"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "scikit-image", "matplotlib", "pyyaml"]
+
+[project.optional-dependencies]
+dev = ["pytest", "hypothesis"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not slow'"
+markers = ["slow: long-running numerical checks (run with -m 'slow or not slow')"]

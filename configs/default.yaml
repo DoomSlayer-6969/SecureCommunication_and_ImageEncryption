@@ -1,0 +1,100 @@
+# Frozen configuration shared by ALL comparison arms (BEL, GAUSS, LEG).
+# Every value the paper does not state is an assumption with an ID (A1..A17);
+# see the `assumptions` index at the bottom and REPLICATION_WORKFLOW.md §3.
+
+seed: 20260680
+
+sim:
+  dt: 1.0e-4            # A15 fixed-step RK4
+  T: 10.0               # paper horizon (eq 58)
+  record_every: 10      # store every 10th step (1 ms)
+
+lu:                     # A1 standard Lü attractor
+  a: 36.0
+  b: 20.0
+  c: 3.0
+
+genesio:                # A2 standard Genesio–Tesi
+  a: 6.0
+  b: 2.92
+  c: 1.2
+  c_alt: 1.15          # A2 alt: (6,2.92,1.2) sits in a periodic window; 1.15 is chaotic
+
+ic:                     # A3
+  X0: [1.0, 2.0, 3.0]
+  Y0: [-5.0, 5.0, 10.0]
+  n_random: 20          # Stage 6 random attractor ICs
+  settle_T: 50.0
+
+control:
+  poles: [-30.0, -30.0, -30.0]   # A4 eig(A - k)
+  q: 1.0                          # A6 Q = q I
+  r: 0.08                         # paper
+  use_ur: true
+  rho: null                       # A9 (eqs 19-21 unused; check-only)
+
+bel:
+  alpha: 0.01           # paper
+  beta: 1.0             # paper
+  V0: 0.0               # A7
+  W0: 0.0               # A7
+
+basis:
+  input_mode: time      # time: z = sin(omega t) (paper); state: z = tanh(E_i / E_scale)
+  omega: 1.0            # A5
+  legendre_order: 4     # P0..P4 -> 5 functions (eq 33)
+  gauss_centers: [-1.0, -0.5, 0.0, 0.5, 1.0]   # A8
+  gauss_sigma: 0.5                              # A8
+  E_scale: 1.0
+
+metrics:
+  J_T: 10.0
+  conv_frac: 0.05       # A17
+  conv_fracs: [0.01, 0.05, 0.10]
+  conv_hold: 0.1        # A17 must stay below for this long (s)
+
+chua:
+  a: -1.27              # A11 (eq 59)
+  b: -0.68              # A11
+  alpha: 10.0
+  beta: 15.0
+  gamma: 0.385          # A11 as printed; alt 0.0385 checked in Stage 1
+  gamma_alt: 0.0385
+  X0: [0.1, 0.0, 0.0]   # A3 (transmitter)
+  Xhat0: [0.0, 0.0, 0.0]
+  observer_poles: [-20.0, -25.0, -30.0]   # A10
+  adaptation: oracle    # A12 oracle | innovation | none
+  disturbance: cos
+
+cipher:
+  n: 30
+  h: 2.0
+
+image:
+  source: camera        # A14 skimage.data.camera() resized
+  size: 256
+  a: 125.0e6
+  b: 539.0
+  key_signal: genesio_y2   # A13
+  key_t0: 1.0              # A13
+  key_dt: 1.0e-3           # A13
+  key_change: x0_lsb       # A16
+
+assumptions:
+  A1:  {desc: "Lü parameters a1,b1,c1", paths: [lu.a, lu.b, lu.c]}
+  A2:  {desc: "Genesio–Tesi parameters a2,b2,c2", paths: [genesio.a, genesio.b, genesio.c, genesio.c_alt]}
+  A3:  {desc: "Initial conditions (sync + Chua)", paths: [ic.X0, ic.Y0, chua.X0, chua.Xhat0]}
+  A4:  {desc: "Closed-loop poles of A - k", paths: [control.poles]}
+  A5:  {desc: "omega in z = sin(omega t)", paths: [basis.omega]}
+  A6:  {desc: "Lyapunov Q = q I", paths: [control.q]}
+  A7:  {desc: "Initial weights V(0), W(0)", paths: [bel.V0, bel.W0]}
+  A8:  {desc: "Gaussian centers / width", paths: [basis.gauss_centers, basis.gauss_sigma]}
+  A9:  {desc: "rho in eqs 20-21 (unused)", paths: [control.rho]}
+  A10: {desc: "Chua observer poles", paths: [chua.observer_poles]}
+  A11: {desc: "Chua a, b, gamma", paths: [chua.a, chua.b, chua.gamma, chua.gamma_alt]}
+  A12: {desc: "Observer adaptation signal", paths: [chua.adaptation]}
+  A13: {desc: "Synchronized key signal for image cipher", paths: [image.key_signal, image.key_t0, image.key_dt]}
+  A14: {desc: "Test image", paths: [image.source, image.size]}
+  A15: {desc: "Integrator step", paths: [sim.dt]}
+  A16: {desc: "1-bit key change definition", paths: [image.key_change]}
+  A17: {desc: "Convergence-time definition", paths: [metrics.conv_frac, metrics.conv_fracs, metrics.conv_hold]}
