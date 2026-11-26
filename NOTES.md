@@ -79,3 +79,28 @@ Log of each stage: what was built, test results, surprises, deviations from `REP
 - **Finding: plain BEL is a monotone adaptive gain, not an estimator.** With φ = s the combined weight obeys d(V − W)/dt = α·max(s,0)·s + β·s² ≥ 0 for *any* s. So f̂ = θ·s with θ non-decreasing, and it can't represent f. Its low tracking error comes from high-gain feedback: e → 0 as θ grows. On the toy plant θ reaches 29 after 200 s and keeps growing, and the error persists (RMS e 0.05). LEG, by contrast, **identifies** the true coefficients: at β = 5, T = 200 s, the weights are [0.5, 2, 0, 0, 0] and RMS e ≈ 1e-6. This explains §5's note that "plain BEL sometimes did better, sometimes diverged". For Stage 5, comparing J alone can't tell learning from gain. Also report the weight trajectories and corr(f, f̂).
 - Sign check: reversing the learning sign makes tracking diverge (NaN), which proves the update law has the right sign.
 - The robust term s/r lowers the toy error at the paper's gains.
+
+## Stage 4: controller, Lyapunov design, integrator (2026-11-26)
+
+- Built:
+  - `control.py`: `design_k` (k = A − diag(poles), B = I), `design_P` (solve_continuous_lyapunov, symmetrised), `robust_term` (s/r), `control` (u = −kE − f̂ − u_r, s = PE).
+  - `integrate.py`: `rk4` (fixed step; records every `record_every` steps plus the final one; stops and fills NaN on non-finite values or |x| > 1e12), `pack`/`unpack`.
+  - `metrics.J` (eq 58, trapezoid; NaN if diverged).
+  - `sync.SyncLoop`: the closed-loop RHS on [X, Y, V, W], with `ideal=True` mode (f̂ = f, u_r = 0), `parts()` for diagnostics, and `linearized_error_matrix`/`stability_margin`. `SyncLoop` was pulled forward from Stage 5 because two Stage 4 tests need the full loop.
+- Test-first: collection failed (ImportError), then I implemented. **117 tests pass** (fast suite + slow suite run separately, ~5 min).
+- Test-design fix: the RK4 order check on x' = −x + sin t gave an error ratio of 9.8 instead of 16. The integrator is fine: that problem's leading error terms cancel near dt ≈ 0.15 (the error changes sign between dt = 0.2 and 0.1), and its ratios approach 16 as dt shrinks (13.5, 14.9). x' = −x and x' = x·cos t give 16.1–16.3. The test now uses x' = x·cos t (non-autonomous).
+- The ideal feedback-linearization check passes: ‖E(t)‖ = ‖E0‖·e^{−30t} to a relative error of 1e-6.
+- **Finding: the pre-calibration default (poles −30, q = 1) does not synchronize.** GAUSS and LEG diverge to NaN, and BEL reaches J = 2e7 (its gain grows until it catches the error, as in Stage 3). Cause: the lumped uncertainty f = ΔA·Y + g(Y) − l(X) with ΔA = A_Genesio − A_Lü, and since Y = X + E, **f contains ΔA·E, which is linear in the error** (ΔA has entries 36, −35, −20). The paper's proof treats f as a bounded disturbance, but it isn't one. With the estimator off, E' ≈ (A_cl + ΔA − P/r)·E. Max Re eig of that matrix:
+
+  | poles \ q | 1 | 1e2 | 1e3 | 1e4 |
+  |---|---|---|---|---|
+  | −10 | +25.5 | −36.4 | −599 | −6224 |
+  | −30 | **+5.9** | −14.7 | −202 | −2077 |
+  | −50 | −14.0 | −26.4 | −139 | −1264 |
+  | −100 | −64.0 | −70.1 | −126 | −689 |
+
+  With the paper's α = 0.01, β = 1 the estimator learns too slowly (Stage 3) to cancel ΔA·E, so every point with a positive margin is unstable in simulation. **Stage 5 calibration must exclude those points** (`SyncLoop.stability_margin()` flags them). I have *not* changed the frozen defaults here, because choosing poles and q is Stage 5's calibration step.
+- Stable points: poles −50/q 1 gives J ≈ 8.90 for all arms (|E(10)| ≈ 2.8: bounded, *not* synchronized). Poles −30/q 1e2 gives BEL 3.20, GAUSS 8.07, LEG 7.83 (BEL best again: monotone gain). Poles −30/q 1e4 gives BEL 0.0049, GAUSS 0.0093, LEG 0.0093. This matches §5: GAUSS and LEG are within ~1% of each other. The paper's J = 0.226 is between these, so the calibration grid will need q in roughly [1e2, 1e4].
+- dt convergence (A15): J at dt = 1e-4 vs 5e-5 differs by ≤ 3e-4 (relative) at both stable settings, for all arms. dt = 1e-4 stays.
+- Open question for Stage 5: if the plan's A (the Lü linear part) were replaced by the Genesio linear part, f would lose the ΔA·E term (only the y1² nonlinearity would grow with E). The plan's §2.1 specifies the Lü A, so I kept it. I'll note this as a possible reading of the garbled eq 40, not implement it.
+- Performance: one 10 s run at dt = 1e-4 takes 10–25 s (pure numpy, ~400k RHS calls). Stage 6 (~1000+ runs) will need a faster RHS (specialised per-arm kernels or vectorising over ICs). I'll deal with that at Stage 6.
